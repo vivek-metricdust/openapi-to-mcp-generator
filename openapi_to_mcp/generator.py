@@ -4,14 +4,14 @@
 Core logic for generating an MCP server from an OpenAPI specification.
 """
 
-import json  # <<< ADD THIS IMPORT
+import json
 import logging
+import time
 from pathlib import Path
 from typing import Optional
 
 import jinja2
 import ollama
-import time
 
 from .config import CODE_GENERATION_PROMPT, DEFAULT_OLLAMA_MODEL, OLLAMA_BASE_URL
 from .parser import OpenAPISpec, parse_openapi_spec
@@ -21,7 +21,6 @@ from .utils import format_python_code
 logger = logging.getLogger(__name__)
 
 
-# ... (_get_api_base_url function remains the same) ...
 def _get_api_base_url(spec: OpenAPISpec, override_url: Optional[str] = None) -> str:
     """Determines the API base URL from the spec or an override."""
     if override_url:
@@ -38,55 +37,59 @@ def _get_api_base_url(spec: OpenAPISpec, override_url: Optional[str] = None) -> 
 
 
 def _generate_tools_with_ai(openapi_spec: dict, api_base_url: str, model_name: str) -> str:
-    """Generates the Python code for MCP tools using a local LLM."""
+    """
+    Generates the Python code for MCP tools using a local LLM.
+    """
     logger.info(f"Starting code generation with model: {model_name}")
-    
+
     # Log basic info about the spec
-    num_paths = len(openapi_spec.get('paths', {}))
+    num_paths = len(openapi_spec.get("paths", {}))
     logger.info(f"Processing OpenAPI spec with {num_paths} endpoints")
 
     # Convert the spec dict to a JSON string and escape the braces
-    logger.debug("Converting OpenAPI spec to JSON string...")
+    # This is crucial to prevent Python's .format() from interpreting them as placeholders.
+    logger.debug("Converting OpenAPI spec to JSON string and escaping braces...")
     spec_json_string = json.dumps(openapi_spec)
     escaped_spec_string = spec_json_string.replace("{", "{{").replace("}", "}}")
-    logger.debug("Successfully prepared OpenAPI spec for prompt")
+    logger.debug("Successfully prepared OpenAPI spec for prompt.")
 
-    # Format the prompt
-    logger.debug("Preparing prompt for LLM...")
-    formatted_prompt = f"""{CODE_GENERATION_PROMPT}
-{escaped_spec_string}
-
-**API Base URL:**
-{api_base_url}
-"""
+    # --- KEY FIX IS HERE ---
+    # Use the .format() method to inject the spec and base URL into the prompt's placeholders.
+    # This is the correct way to handle a string with named placeholders.
+    logger.debug("Formatting prompt with OpenAPI spec and base URL...")
+    formatted_prompt = CODE_GENERATION_PROMPT.format(
+        openapi_spec=escaped_spec_string, api_base_url=api_base_url
+    )
     logger.debug("Prompt prepared, sending to Ollama...")
 
     try:
-        logger.info(f"Sending request to Ollama model '{model_name}' (this may take a few minutes)...")
-        start_time = time.time()
-        
-        response = ollama.chat(
-            model=model_name, 
-            messages=[{"role": "user", "content": formatted_prompt}],
-            stream=False
+        logger.info(
+            f"Sending request to Ollama model '{model_name}' (this may take a few minutes)..."
         )
-        
+        start_time = time.time()
+
+        response = ollama.chat(
+            model=model_name,
+            messages=[{"role": "user", "content": formatted_prompt}],
+            stream=False,
+        )
+
         processing_time = time.time() - start_time
         logger.info(f"Received response from Ollama in {processing_time:.2f} seconds")
-        
-        if not response or 'message' not in response or 'content' not in response['message']:
+
+        if not response or "message" not in response or "content" not in response["message"]:
             logger.error("Unexpected response format from Ollama")
             raise ValueError("Received malformed response from Ollama")
-            
+
         generated_code = response["message"]["content"].strip()
-        
+
         if not generated_code:
             logger.error("Received empty code generation response")
             raise ValueError("Generated code is empty")
-            
+
         logger.info(f"Successfully generated {len(generated_code)} characters of code")
         return generated_code
-        
+
     except Exception as e:
         logger.error(f"Error during code generation: {str(e)}", exc_info=True)
         raise ConnectionError(
@@ -94,7 +97,6 @@ def _generate_tools_with_ai(openapi_spec: dict, api_base_url: str, model_name: s
         ) from e
 
 
-# ... (generate_mcp_server function remains the same) ...
 def generate_mcp_server(
     openapi_file_path: str,
     output_file_path: str,
@@ -113,7 +115,9 @@ def generate_mcp_server(
     logger.info("Rendering final Python file with template.")
     template_loader = jinja2.FileSystemLoader(searchpath=".")
     template_env = jinja2.Environment(loader=template_loader)
-    template = template_env.get_template("openapi_to_mcp/templates/mcp_server_template.py.j2")
+    template = template_env.get_template(
+        "openapi_to_mcp/templates/mcp_server_template.py.j2"
+    )
 
     output_code = template.render(
         server_info=spec.info,
