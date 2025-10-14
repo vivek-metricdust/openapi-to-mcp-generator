@@ -1,0 +1,60 @@
+# pyproject.toml
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openapi-to-mcp-generator"
+version = "0.1.0"
+authors = [
+  { name="Your Name", email="you@example.com" },
+]
+description = "A tool to generate a Model Context Protocol (MCP) server from an OpenAPI specification using a local LLM."
+readme = "README.md"
+license = { file="LICENSE" }
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    # Core Dependencies
+    "pydantic>=2.5.0",
+    "ollama>=0.2.1",
+    "jinja2>=3.1.2",
+    "click>=8.1.7",
+    "black>=24.4.2",
+    # Dependencies for the generated server
+    "mcp>=1.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-username/your-repo-name"
+Issues = "https://github.com/your-username/your-repo-name/issues"
+
+[project.scripts]
+openapi-to-mcp = "openapi_to_mcp.cli:cli"
+
+[tool.black]
+line-length = 100
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''

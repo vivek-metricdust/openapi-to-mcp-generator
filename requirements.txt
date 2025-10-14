@@ -1,0 +1,32 @@
+# ==============================================================================
+# Core Dependencies for the Generator Application
+# ==============================================================================
+
+# For parsing and validating the OpenAPI specification using Python models
+pydantic>=2.5.0
+
+# For interacting with the local Ollama instance to generate code
+ollama>=0.2.1
+
+# For rendering the Jinja2 template to create the final Python file
+jinja2>=3.1.2
+
+# For creating the command-line interface (CLI)
+click>=8.1.7
+
+# For formatting the AI-generated Python code to be clean and readable
+black>=24.4.2
+
+
+# ==============================================================================
+# Dependencies for the GENERATED MCP Server
+# (These are required by the output file, not the generator itself)
+# ==============================================================================
+
+# The official Python SDK for the Model Context Protocol
+mcp>=1.0.0
+
+# A modern, async-capable HTTP client for the generated server to make API calls
+httpx>=0.27.0
+
+fastmcp
