@@ -1,3 +1,4 @@
+```
 openapi-to-mcp-generator/
 ├── openapi_to_mcp/                  # Main Python package directory
 │   ├── __init__.py                  # Makes the directory a package; exposes main functions
@@ -21,7 +22,7 @@ openapi-to-mcp-generator/
 ├── README.md                        # Project documentation
 ├── pyproject.toml                   # Modern Python packaging and project metadata file
 └── requirements.txt                 # Project dependencies
-
+```
 
 .\venv\Scripts\activate
 

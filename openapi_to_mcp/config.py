@@ -97,7 +97,6 @@ Based on your analysis, generate one `@mcp.tool()` function for each endpoint.
 ---
 
 OpenAPI Specification:
-
 {openapi_spec}
 
 API Base URL:
