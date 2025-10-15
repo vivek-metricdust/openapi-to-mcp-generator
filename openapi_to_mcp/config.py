@@ -96,43 +96,6 @@ Based on your analysis, generate one `@mcp.tool()` function for each endpoint.
 
 ---
 
-## 🧱 Example
-
-Here is a perfect example for a `POST /users/{user_id}/posts` endpoint with a path parameter, a query parameter, and a JSON body.
-
-```python
-@mcp.tool(
-    description="Creates a new post for a specific user.",
-    inputSchema={
-        "type": "object",
-        "properties": {
-            "user_id": {"type": "integer", "description": "The unique identifier of the user."},
-            "publish_status": {"type": "string", "enum": ["draft", "public"], "description": "Whether the post is a draft or public."},
-            "json_body": {"type": "object", "description": "The content of the new post."}
-        },
-        "required": ["user_id", "json_body"]
-    }
-)
-async def create_post_for_user(user_id: int, publish_status: str, json_body: dict):
-    '''Creates a new post for a specific user, with an optional publish status.'''
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {{os.getenv('API_TOKEN')}}"
-    }
-    params = {"status": publish_status}
-    url = f"{{API_BASE_URL}}/users/{{user_id}}/posts"
-
-    try:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(url, headers=headers, params=params, json=json_body)
-            response.raise_for_status()
-            return response.json()
-    except httpx.RequestError as exc:
-        return {"error": str(exc), "message": "Failed to create post."}
-```      
-🚀 Final Task 
-Now, analyze the provided OpenAPI specification and generate the complete, accurate, and executable Python code for all of its endpoints.
-
 OpenAPI Specification:
 
 {openapi_spec}
